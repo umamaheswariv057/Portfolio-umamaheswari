@@ -81,6 +81,16 @@ html{font-size:19px}
 .dring.d2{inset:18px;border-color:rgba(212,163,115,.6);animation-duration:12s;animation-direction:reverse}
 .dring.d2::before{background:#d4a373;box-shadow:0 0 10px #d4a373}
 @media(max-width:700px){.deco{width:72px;height:72px;top:8px;right:8px;opacity:.5}.deco .ms{font-size:28px}.dring.d2{inset:12px}}
+
+.logo{display:none}.nav{display:none}
+.top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;background:rgba(20,16,12,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--bd)}
+.tlogo{font-weight:800;font-size:1.25rem;margin-right:8px;flex:none}
+.tl{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;position:relative}.tl::-webkit-scrollbar{display:none}
+.tl button{background:none;border:0;color:var(--mut);font:inherit;font-size:.85rem;padding:7px 13px;border-radius:999px;cursor:pointer;white-space:nowrap;flex:none;transition:.25s}
+.tl button:hover{color:#f3ead9}
+.tl button.on{background:rgba(79,157,222,.2);color:#9fd0ff;box-shadow:inset 0 0 0 1px rgba(79,157,222,.55)}
+section{scroll-margin-top:56px}
+@media(min-width:900px){.tl{justify-content:center}.tlogo{position:absolute;left:24px;margin:0}}
 </style>
 </head>
 <body>
@@ -157,16 +167,17 @@ function CTA({go}){return html`<div class="in" style=${{textAlign:'center'}}>
 </div>`}
 
 function Resume(){
+  const F='Umamaheswari_V_Resume.pdf';
   const blob=()=>{const b=atob(RES),u=new Uint8Array(b.length);for(let k=0;k<b.length;k++)u[k]=b.charCodeAt(k);return URL.createObjectURL(new Blob([u],{type:'application/pdf'}))};
-  const dl=()=>{try{const url=blob();const a=document.createElement('a');a.href=url;a.download='Umamaheswari_V_Resume.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000)}catch(e){window.open('Umamaheswari_V_Resume.pdf','_blank')}};
-  const view=()=>{try{window.open(blob(),'_blank')||(location.href=blob())}catch(e){window.open('Umamaheswari_V_Resume.pdf','_blank')}};
+  const dl=e=>{try{e.preventDefault();const url=blob();const a=document.createElement('a');a.href=url;a.download=F;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000)}catch(x){window.location.href=F}};
+  const view=e=>{try{e.preventDefault();const w=window.open(blob(),'_blank');if(!w)window.location.href=F}catch(x){window.location.href=F}};
   const hov={scale:1.08,boxShadow:'0 0 40px #d4a373'};
   return html`<div class="in" style=${{textAlign:'center'}}>
   <${motion.h2} class="g" ...${up(0)}>My Resume<//>
   <${motion.p} ...${up(1)}>View or download my latest resume as a PDF.<//>
   <${motion.div} ...${up(2)} style=${{display:'flex',gap:14,justifyContent:'center',flexWrap:'wrap',marginTop:20}}>
-    <${motion.button} type="button" onClick=${view} class="btn" whileHover=${hov} whileTap=${{scale:.92}}><${Ico} n="visibility"/> View Resume<//>
-    <${motion.button} type="button" onClick=${dl} class="btn" whileHover=${hov} whileTap=${{scale:.92}}><${Ico} n="download"/> Download PDF<//>
+    <${motion.a} href=${F} target="_blank" rel="noopener" onClick=${view} class="btn" whileHover=${hov} whileTap=${{scale:.92}}><${Ico} n="visibility"/> View Resume<//>
+    <${motion.a} href=${F} download=${F} onClick=${dl} class="btn" whileHover=${hov} whileTap=${{scale:.92}}><${Ico} n="download"/> Download PDF<//>
   <//>
 </div>`}
 
@@ -271,7 +282,7 @@ function Intro(){const O=(ic,d,dur,rev)=>html`<div class=${'spin'+(rev?' rev':''
   <//>
 </div>`}
 
-const SECS=[['intro','Intro',Intro],['home','About',Hero],['edu','Education',Edu],['certs','Certificates',Certs],['resume','Resume',Resume],['projects','Projects',Projects],['skills','Skills',Skills],['contact','Contact',Contact],['profiles','Profiles',Coding]];
+const SECS=[['intro','Home',Intro],['home','About Me',Hero],['edu','Education',Edu],['certs','Certificates',Certs],['resume','Resume',Resume],['projects','Projects',Projects],['skills','Skills',Skills],['contact','Contact',Contact],['profiles','Profiles',Coding]];
 const TR=[
  {i:{opacity:0,x:'40%'},a:{opacity:1,x:0}},
  {i:{opacity:0,scale:.5,filter:'blur(24px)'},a:{opacity:1,scale:1,filter:'blur(0px)'}},
@@ -287,11 +298,12 @@ function Sec({id,C,i}){const r=useRef(),[seen,ss]=useState(i===0);
   useEffect(()=>{if(seen)return;const o=new IntersectionObserver(e=>{if(e[0].isIntersecting){ss(true);o.disconnect()}},{threshold:.2});o.observe(r.current);return()=>o.disconnect()},[]);
   const t=TR[i%TR.length];
   return html`<section id=${id} ref=${r} class="page" style=${{minHeight:seen?undefined:'140px'}}>${seen&&DECO[id]&&html`<div class="deco"><div class="dring"></div><div class="dring d2"></div><${Ico} n=${DECO[id]}/></div>`}${seen&&html`<${motion.div} style=${{width:'100%'}} initial=${t.i} animate=${t.a} transition=${{duration:.9,ease:[.22,1,.36,1]}}><${C} go=${go}/><//>`}</section>`}
-function App(){const[a,sa]=useState('home');
+function App(){const[a,sa]=useState('intro');const bar=useRef();
+  useEffect(()=>{const c=bar.current;if(!c)return;const b=c.querySelector('.on');if(b)c.scrollTo({left:b.offsetLeft-c.clientWidth/2+b.clientWidth/2,behavior:'smooth'})},[a]);
   useEffect(()=>{const o=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&sa(e.target.id)),{rootMargin:'-45% 0px -45% 0px'});SECS.forEach(([id])=>{const el=document.getElementById(id);el&&o.observe(el)});return()=>o.disconnect()},[]);
-  return html`<div><div class="logo g">UV.</div>
+  return html`<div><div class="top"><div class="tlogo g">UV.</div><div class="tl" ref=${bar}>${SECS.map(([id,n])=>html`<button key=${id} data-id=${id} class=${a===id?'on':''} onClick=${()=>go(id)}>${n}</button>`)}</div></div>
     ${SECS.map(([id,,C],i)=>html`<${Sec} key=${id} id=${id} C=${C} i=${i}/>`)}
-    <div class="nav">${SECS.map(([id,n])=>html`<button key=${id} class=${'dot'+(a===id?' on':'')} title=${n} aria-label=${n} onClick=${()=>go(id)}></button>`)}</div></div>`}
+    </div>`}
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 </script>
 </body>
